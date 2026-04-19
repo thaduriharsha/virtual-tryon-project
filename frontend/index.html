@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>AI Virtual Try-On</title>
+
+<style>
+body{
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(135deg,#4facfe,#00f2fe);
+margin:0;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.container{
+background:white;
+width:900px;
+padding:30px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+text-align:center;
+margin-bottom:30px;
+}
+
+.row{
+display:flex;
+justify-content:space-between;
+gap:20px;
+}
+
+.card{
+flex:1;
+background:#f7f7f7;
+padding:20px;
+border-radius:10px;
+text-align:center;
+}
+
+.preview{
+margin-top:10px;
+max-width:200px;
+border-radius:8px;
+}
+
+button{
+display:block;
+margin:25px auto;
+padding:12px 30px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.result{
+margin-top:10px;
+max-width:250px;
+border-radius:10px;
+}
+
+.loader{
+text-align:center;
+display:none;
+font-weight:bold;
+margin-top:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>👕 AI Virtual Try-On System</h1>
+
+<div class="row">
+
+<div class="card">
+<h3>Upload Person Image</h3>
+<input type="file" id="person" onchange="preview(this,'personPreview')">
+<br>
+<img id="personPreview" class="preview">
+</div>
+
+<div class="card">
+<h3>Upload Cloth Image</h3>
+<input type="file" id="cloth" onchange="preview(this,'clothPreview')">
+<br>
+<img id="clothPreview" class="preview">
+</div>
+
+<div class="card">
+<h3>Try-On Result</h3>
+<img id="result" class="result">
+</div>
+
+</div>
+
+<button onclick="tryOn()">Generate Virtual Try-On</button>
+
+<div class="loader" id="loader">
+Processing AI Model... Please wait...
+</div>
+
+</div>
+
+<script>
+
+function preview(input,id){
+let file=input.files[0];
+if(file){
+document.getElementById(id).src=URL.createObjectURL(file);
+}
+}
+
+async function tryOn(){
+
+let person=document.getElementById("person").files[0];
+let cloth=document.getElementById("cloth").files[0];
+
+if(!person || !cloth){
+alert("Please upload both images");
+return;
+}
+
+let formData=new FormData();
+formData.append("person", person);
+formData.append("cloth", cloth);
+
+document.getElementById("loader").style.display="block";
+
+try{
+let response = await fetch("http://127.0.0.1:8000/try-on", {
+method: "POST",
+body: formData
+});
+
+let blob = await response.blob();
+let imageUrl = URL.createObjectURL(blob);
+
+document.getElementById("result").src = imageUrl;
+
+}catch(err){
+console.error(err);
+alert("Error occurred");
+}
+
+document.getElementById("loader").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
